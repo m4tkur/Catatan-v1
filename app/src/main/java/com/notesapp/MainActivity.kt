@@ -45,7 +45,7 @@ class MainActivity : Activity() {
         searchInput = findViewById(R.id.inputSearch)
         txtEmpty = findViewById(R.id.txtEmpty)
 
-        adapter = NoteAdapter(this, filtered)
+        adapter = NoteAdapter(this, filtered) { note -> togglePin(note) }
         listView.adapter = adapter
 
         findViewById<ImageButton>(R.id.btnAdd).setOnClickListener {
@@ -82,6 +82,26 @@ class MainActivity : Activity() {
             pendingBackup = false
             doBackup()
         }
+    }
+
+    private fun togglePin(note: Note) {
+        note.pinned = !note.pinned
+        saveNotes()
+        applyFilter()
+    }
+
+    private fun saveNotes() {
+        val arr = JSONArray()
+        allNotes.forEach { n ->
+            arr.put(JSONObject().apply {
+                put("id", n.id)
+                put("title", n.title)
+                put("body", n.body)
+                put("time", n.time)
+                put("pinned", n.pinned)
+            })
+        }
+        prefs.edit().putString("data", arr.toString()).apply()
     }
 
     private fun hasStoragePermission(): Boolean {
@@ -171,13 +191,15 @@ class MainActivity : Activity() {
                     o.getLong("id"),
                     o.optString("title", ""),
                     o.optString("body", ""),
-                    o.optString("time", "")
+                    o.optString("time", ""),
+                    o.optBoolean("pinned", false)
                 ))
             }
         } catch (_: Exception) {}
     }
 
     private fun applyFilter() {
+        allNotes.sortWith(compareByDescending<Note> { it.pinned }.thenByDescending { it.id })
         val q = searchInput.text.toString().lowercase()
         filtered.clear()
         if (q.isEmpty()) filtered.addAll(allNotes)

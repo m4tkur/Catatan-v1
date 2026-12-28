@@ -32,6 +32,15 @@
             android:textSize="20sp"
             android:textStyle="bold"
             android:textColor="@color/text"/>
+
+        <ImageButton
+            android:id="@+id/btnBackupNote"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_field"
+            android:src="@drawable/ic_backup"
+            android:scaleType="centerInside"
+            android:contentDescription="Backup catatan ini"/>
     </LinearLayout>
 
     <EditText

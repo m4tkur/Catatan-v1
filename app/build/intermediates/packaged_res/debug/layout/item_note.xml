@@ -49,6 +49,7 @@
                 android:textColor="@color/text3"/>
 
             <ImageView
+                android:id="@+id/btnPin"
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:background="@drawable/bg_pin"

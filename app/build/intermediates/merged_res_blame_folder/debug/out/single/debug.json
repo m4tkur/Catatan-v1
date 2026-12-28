@@ -24,6 +24,10 @@
         "source": "com.notesapp-main-6:/layout/item_note.xml"
     },
     {
+        "merged": "com.notesapp-merged_res-4:/drawable_ic_pin_active.xml.flat",
+        "source": "com.notesapp-main-6:/drawable/ic_pin_active.xml"
+    },
+    {
         "merged": "com.notesapp-merged_res-4:/drawable_ic_add.xml.flat",
         "source": "com.notesapp-main-6:/drawable/ic_add.xml"
     },
@@ -42,6 +46,10 @@
     {
         "merged": "com.notesapp-merged_res-4:/drawable_bg_search.xml.flat",
         "source": "com.notesapp-main-6:/drawable/bg_search.xml"
+    },
+    {
+        "merged": "com.notesapp-merged_res-4:/drawable_bg_pin_active.xml.flat",
+        "source": "com.notesapp-main-6:/drawable/bg_pin_active.xml"
     },
     {
         "merged": "com.notesapp-merged_res-4:/drawable_bg_card.xml.flat",

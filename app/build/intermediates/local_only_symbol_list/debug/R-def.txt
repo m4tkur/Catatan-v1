@@ -15,6 +15,7 @@ drawable bg_card
 drawable bg_circle_pink
 drawable bg_field
 drawable bg_pin
+drawable bg_pin_active
 drawable bg_search
 drawable bg_strip
 drawable ic_add
@@ -22,11 +23,14 @@ drawable ic_back
 drawable ic_backup
 drawable ic_launcher
 drawable ic_pin
+drawable ic_pin_active
 drawable ic_search
 id btnAdd
 id btnBack
 id btnBackup
+id btnBackupNote
 id btnDelete
+id btnPin
 id btnSave
 id inputBody
 id inputSearch
