@@ -3,6 +3,9 @@ name: Build APK Catatan
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -60,8 +63,8 @@ jobs:
                   applicationId "com.notesapp"
                   minSdk 21
                   targetSdk 34
-                  versionCode 2
-                  versionName "1.1"
+                  versionCode 3
+                  versionName "1.2"
               }
               buildTypes {
                   release {
@@ -699,7 +702,10 @@ jobs:
                       btnDelete.visibility = View.GONE
                   }
 
-                  btnBack.setOnClickListener { finish() }
+                  btnBack.setOnClickListener {
+                      autoSave()
+                      finish()
+                  }
 
                   btnSave.setOnClickListener {
                       val t = inputTitle.text.toString().trim()
@@ -721,20 +727,42 @@ jobs:
                   }
               }
 
+              override fun onPause() {
+                  super.onPause()
+                  if (!isFinishing) autoSave()
+              }
+
+              override fun onStop() {
+                  super.onStop()
+                  if (!isFinishing) autoSave()
+              }
+
+              private fun autoSave() {
+                  val t = inputTitle.text.toString().trim()
+                  val b = inputBody.text.toString().trim()
+                  if (t.isEmpty() && b.isEmpty()) return
+                  val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+                  saveNoteToPrefs(t, b, time)
+              }
+
               private fun saveNoteToPrefs(title: String, body: String, time: String) {
                   val raw = prefs.getString("data", "[]") ?: "[]"
                   val arr = try { JSONArray(raw) } catch (_: Exception) { JSONArray() }
                   val newArr = JSONArray()
 
                   if (noteId == -1L) {
+                      noteId = System.currentTimeMillis()
+                      txtScreenTitle.text = "Edit Catatan"
+                      btnDelete.visibility = View.VISIBLE
                       newArr.put(JSONObject().apply {
-                          put("id", System.currentTimeMillis())
+                          put("id", noteId)
                           put("title", title)
                           put("body", body)
                           put("time", time)
                       })
                       for (i in 0 until arr.length()) newArr.put(arr.get(i))
                   } else {
+                      var found = false
                       for (i in 0 until arr.length()) {
                           val o = arr.getJSONObject(i)
                           if (o.getLong("id") == noteId) {
@@ -742,9 +770,18 @@ jobs:
                               o.put("body", body)
                               o.put("time", time)
                               newArr.put(o)
+                              found = true
                           } else {
                               newArr.put(o)
                           }
+                      }
+                      if (!found) {
+                          newArr.put(JSONObject().apply {
+                              put("id", noteId)
+                              put("title", title)
+                              put("body", body)
+                              put("time", time)
+                          })
                       }
                   }
                   prefs.edit().putString("data", newArr.toString()).apply()
@@ -782,3 +819,16 @@ jobs:
         with:
           name: catatan-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Simpan source code ke repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add settings.gradle build.gradle gradle.properties app
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan source"
+          else
+            git commit -m "Update source code Catatan [skip ci]"
+            BRANCH="${GITHUB_REF_NAME:-main}"
+            git push origin "HEAD:${BRANCH}"
+          fi
