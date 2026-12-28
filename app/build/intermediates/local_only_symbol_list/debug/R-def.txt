@@ -24,6 +24,7 @@ drawable ic_backup
 drawable ic_launcher
 drawable ic_pin
 drawable ic_pin_active
+drawable ic_restore
 drawable ic_search
 id btnAdd
 id btnBack
@@ -31,6 +32,7 @@ id btnBackup
 id btnBackupNote
 id btnDelete
 id btnPin
+id btnRestore
 id btnSave
 id inputBody
 id inputSearch
