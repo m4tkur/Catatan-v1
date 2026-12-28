@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#000000</color>
+    <color name="card">#1C1C1E</color>
+    <color name="card2">#2C2C2E</color>
+    <color name="pink">#FF2D8A</color>
+    <color name="pink_soft">#26FF2D8A</color>
+    <color name="purple">#A855F7</color>
+    <color name="red">#FF453A</color>
+    <color name="text">#FFFFFF</color>
+    <color name="text2">#8E8E93</color>
+    <color name="text3">#636366</color>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorPrimary">@color/pink</item>
+        <item name="android:colorAccent">@color/pink</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+    </style>
+</resources>

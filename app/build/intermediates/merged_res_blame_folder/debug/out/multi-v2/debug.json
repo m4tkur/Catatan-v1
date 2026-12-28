@@ -1,0 +1,45 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.notesapp-merged_res-4:/values_values.arsc.flat",
+            "map": [
+                {
+                    "source": "/home/runner/work/Catatan-v1/Catatan-v1/app/src/main/res/values/colors.xml",
+                    "from": {
+                        "startLines": "1,2,3,7,9,8,10,4,5,6",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "16,53,92,251,331,290,377,132,171,211",
+                        "endColumns": "36,38,39,38,45,40,37,38,39,39",
+                        "endOffsets": "48,87,127,285,372,326,410,166,206,246"
+                    },
+                    "to": {
+                        "startLines": "2,3,4,5,6,7,8,9,10,11",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,92,131,171,210,256,297,335,374,414",
+                        "endColumns": "36,38,39,38,45,40,37,38,39,39",
+                        "endOffsets": "87,126,166,205,251,292,330,369,409,449"
+                    }
+                },
+                {
+                    "source": "/home/runner/work/Catatan-v1/Catatan-v1/app/src/main/res/values/themes.xml",
+                    "from": {
+                        "startLines": "1",
+                        "startColumns": "4",
+                        "startOffsets": "16",
+                        "endLines": "7",
+                        "endColumns": "12",
+                        "endOffsets": "413"
+                    },
+                    "to": {
+                        "startLines": "12",
+                        "startColumns": "4",
+                        "startOffsets": "454",
+                        "endLines": "18",
+                        "endColumns": "12",
+                        "endOffsets": "851"
+                    }
+                }
+            ]
+        }
+    ]
+}
