@@ -19,11 +19,13 @@ drawable bg_search
 drawable bg_strip
 drawable ic_add
 drawable ic_back
+drawable ic_backup
 drawable ic_launcher
 drawable ic_pin
 drawable ic_search
 id btnAdd
 id btnBack
+id btnBackup
 id btnDelete
 id btnSave
 id inputBody

@@ -62,7 +62,7 @@ class EditActivity : Activity() {
                 Toast.makeText(this, "Isi minimal judul atau isi", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+            val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
             saveNoteToPrefs(t, b, time)
             finish()
         }
@@ -89,7 +89,7 @@ class EditActivity : Activity() {
         val t = inputTitle.text.toString().trim()
         val b = inputBody.text.toString().trim()
         if (t.isEmpty() && b.isEmpty()) return
-        val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+        val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
         saveNoteToPrefs(t, b, time)
     }
 

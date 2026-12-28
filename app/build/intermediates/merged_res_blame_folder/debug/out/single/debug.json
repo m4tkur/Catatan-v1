@@ -36,6 +36,10 @@
         "source": "com.notesapp-main-6:/drawable/ic_pin.xml"
     },
     {
+        "merged": "com.notesapp-merged_res-4:/drawable_ic_backup.xml.flat",
+        "source": "com.notesapp-main-6:/drawable/ic_backup.xml"
+    },
+    {
         "merged": "com.notesapp-merged_res-4:/drawable_bg_search.xml.flat",
         "source": "com.notesapp-main-6:/drawable/bg_search.xml"
     },

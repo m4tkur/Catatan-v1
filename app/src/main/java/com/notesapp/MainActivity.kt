@@ -1,9 +1,15 @@
 package com.notesapp
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
@@ -11,8 +17,13 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ListView
 import android.widget.TextView
+import android.widget.Toast
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : Activity() {
 
@@ -23,6 +34,7 @@ class MainActivity : Activity() {
     private lateinit var listView: ListView
     private lateinit var searchInput: EditText
     private lateinit var txtEmpty: TextView
+    private var pendingBackup = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,6 +50,10 @@ class MainActivity : Activity() {
 
         findViewById<ImageButton>(R.id.btnAdd).setOnClickListener {
             startActivity(Intent(this, EditActivity::class.java))
+        }
+
+        findViewById<ImageButton>(R.id.btnBackup).setOnClickListener {
+            checkPermissionAndBackup()
         }
 
         listView.setOnItemClickListener { _, _, pos, _ ->
@@ -62,6 +78,86 @@ class MainActivity : Activity() {
         super.onResume()
         loadNotes()
         applyFilter()
+        if (pendingBackup && hasStoragePermission()) {
+            pendingBackup = false
+            doBackup()
+        }
+    }
+
+    private fun hasStoragePermission(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Environment.isExternalStorageManager()
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+    }
+
+    private fun checkPermissionAndBackup() {
+        if (hasStoragePermission()) {
+            doBackup()
+            return
+        }
+        pendingBackup = true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Toast.makeText(this, "Izinkan akses semua file untuk backup ke folder Catatan", Toast.LENGTH_LONG).show()
+            try {
+                val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
+                intent.data = Uri.parse("package:$packageName")
+                startActivity(intent)
+            } catch (_: Exception) {
+                startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+            }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), 100)
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 100) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                pendingBackup = false
+                doBackup()
+            } else {
+                pendingBackup = false
+                Toast.makeText(this, "Izin penyimpanan ditolak", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun doBackup() {
+        val now = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
+        val sb = StringBuilder()
+        sb.append("========================================\n")
+        sb.append("BACKUP CATATAN\n")
+        sb.append("Tanggal Backup : $now\n")
+        sb.append("Total Catatan  : ${allNotes.size}\n")
+        sb.append("========================================\n\n")
+
+        allNotes.forEachIndexed { index, n ->
+            sb.append("${index + 1}. Judul : ${n.title.ifBlank { "(Tanpa judul)" }}\n")
+            sb.append("   Waktu : ${n.time}\n")
+            sb.append("   Isi   :\n")
+            n.body.lines().forEach { line ->
+                sb.append("   $line\n")
+            }
+            sb.append("\n")
+            if (index < allNotes.size - 1) {
+                sb.append("----------------------------------------\n\n")
+            }
+        }
+
+        try {
+            val dir = File(Environment.getExternalStorageDirectory(), "Catatan")
+            if (!dir.exists()) dir.mkdirs()
+            val file = File(dir, "catatanku.txt")
+            file.writeText(sb.toString(), Charsets.UTF_8)
+            Toast.makeText(this, "Backup tersimpan:\n${file.absolutePath}", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Gagal backup: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun loadNotes() {

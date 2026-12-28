@@ -23,6 +23,16 @@
             android:textColor="@color/pink"/>
 
         <ImageButton
+            android:id="@+id/btnBackup"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/bg_field"
+            android:src="@drawable/ic_backup"
+            android:scaleType="centerInside"
+            android:contentDescription="Backup"/>
+
+        <ImageButton
             android:id="@+id/btnAdd"
             android:layout_width="42dp"
             android:layout_height="42dp"
