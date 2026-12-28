@@ -11,6 +11,7 @@ jobs:
 
       - name: Buat semua file proyek
         run: |
+          rm -rf app
           mkdir -p app/src/main/java/com/notesapp
           mkdir -p app/src/main/res/layout
           mkdir -p app/src/main/res/drawable
@@ -59,8 +60,8 @@ jobs:
                   applicationId "com.notesapp"
                   minSdk 21
                   targetSdk 34
-                  versionCode 1
-                  versionName "1.0"
+                  versionCode 2
+                  versionName "1.1"
               }
               buildTypes {
                   release {
@@ -91,6 +92,9 @@ jobs:
                           <category android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
                   </activity>
+                  <activity android:name=".EditActivity"
+                      android:exported="false"
+                      android:windowSoftInputMode="adjustResize" />
               </application>
           </manifest>
           EOF
@@ -175,13 +179,6 @@ jobs:
           </shape>
           EOF
 
-          cat << 'EOF' > app/src/main/res/drawable/bg_sheet.xml
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="@color/card"/>
-              <corners android:topLeftRadius="24dp" android:topRightRadius="24dp"/>
-          </shape>
-          EOF
-
           cat << 'EOF' > app/src/main/res/drawable/ic_add.xml
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="24dp" android:height="24dp"
@@ -189,6 +186,17 @@ jobs:
               <path android:strokeColor="#FFFFFF" android:strokeWidth="2.5"
                   android:strokeLineCap="round"
                   android:pathData="M12,5 L12,19 M5,12 L19,12"/>
+          </vector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_back.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp"
+              android:viewportWidth="24" android:viewportHeight="24">
+              <path android:strokeColor="#FF2D8A" android:strokeWidth="2.5"
+                  android:strokeLineCap="round" android:strokeLineJoin="round"
+                  android:fillColor="#00000000"
+                  android:pathData="M15,18 L9,12 L15,6"/>
           </vector>
           EOF
 
@@ -352,7 +360,7 @@ jobs:
                       android:layout_height="wrap_content"
                       android:textSize="15sp"
                       android:textColor="@color/text2"
-                      android:maxLines="2"
+                      android:maxLines="3"
                       android:ellipsize="end"/>
 
                   <LinearLayout
@@ -388,27 +396,45 @@ jobs:
           </FrameLayout>
           EOF
 
-          cat << 'EOF' > app/src/main/res/layout/dialog_note.xml
+          cat << 'EOF' > app/src/main/res/layout/activity_edit.xml
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
-              android:layout_height="wrap_content"
+              android:layout_height="match_parent"
               android:orientation="vertical"
-              android:background="@drawable/bg_sheet"
-              android:padding="20dp">
+              android:background="@color/bg"
+              android:padding="16dp">
 
-              <TextView
-                  android:id="@+id/dlgTitle"
-                  android:layout_width="wrap_content"
+              <LinearLayout
+                  android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:text="Catatan Baru"
-                  android:textSize="20sp"
-                  android:textStyle="bold"
-                  android:textColor="@color/text"
-                  android:layout_marginBottom="16dp"/>
+                  android:orientation="horizontal"
+                  android:gravity="center_vertical"
+                  android:paddingBottom="16dp">
+
+                  <ImageButton
+                      android:id="@+id/btnBack"
+                      android:layout_width="40dp"
+                      android:layout_height="40dp"
+                      android:background="@drawable/bg_field"
+                      android:src="@drawable/ic_back"
+                      android:scaleType="centerInside"
+                      android:contentDescription="Kembali"/>
+
+                  <TextView
+                      android:id="@+id/txtScreenTitle"
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:layout_marginStart="12dp"
+                      android:text="Edit Catatan"
+                      android:textSize="20sp"
+                      android:textStyle="bold"
+                      android:textColor="@color/text"/>
+              </LinearLayout>
 
               <EditText
-                  android:id="@+id/dlgTitleInput"
+                  android:id="@+id/inputTitle"
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
                   android:background="@drawable/bg_field"
@@ -422,9 +448,10 @@ jobs:
                   android:layout_marginBottom="10dp"/>
 
               <EditText
-                  android:id="@+id/dlgBodyInput"
+                  android:id="@+id/inputBody"
                   android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
+                  android:layout_height="0dp"
+                  android:layout_weight="1"
                   android:background="@drawable/bg_field"
                   android:padding="13dp"
                   android:hint="Tulis isi catatan..."
@@ -433,8 +460,8 @@ jobs:
                   android:textSize="16sp"
                   android:inputType="textMultiLine"
                   android:gravity="top|start"
-                  android:minLines="4"
-                  android:layout_marginBottom="16dp"/>
+                  android:scrollbars="vertical"
+                  android:layout_marginBottom="12dp"/>
 
               <LinearLayout
                   android:layout_width="match_parent"
@@ -523,28 +550,18 @@ jobs:
           package com.notesapp
 
           import android.app.Activity
-          import android.app.Dialog
           import android.content.Context
-          import android.graphics.Color
-          import android.graphics.drawable.ColorDrawable
+          import android.content.Intent
           import android.os.Bundle
           import android.text.Editable
           import android.text.TextWatcher
-          import android.view.Gravity
-          import android.view.LayoutInflater
           import android.view.View
-          import android.view.ViewGroup
-          import android.view.WindowManager
           import android.widget.EditText
           import android.widget.ImageButton
           import android.widget.ListView
           import android.widget.TextView
-          import android.widget.Toast
           import org.json.JSONArray
           import org.json.JSONObject
-          import java.text.SimpleDateFormat
-          import java.util.Date
-          import java.util.Locale
 
           class MainActivity : Activity() {
 
@@ -569,11 +586,18 @@ jobs:
                   listView.adapter = adapter
 
                   findViewById<ImageButton>(R.id.btnAdd).setOnClickListener {
-                      showNoteDialog(null)
+                      startActivity(Intent(this, EditActivity::class.java))
                   }
 
                   listView.setOnItemClickListener { _, _, pos, _ ->
-                      showNoteDialog(filtered[pos])
+                      val n = filtered[pos]
+                      val i = Intent(this, EditActivity::class.java).apply {
+                          putExtra("id", n.id)
+                          putExtra("title", n.title)
+                          putExtra("body", n.body)
+                          putExtra("time", n.time)
+                      }
+                      startActivity(i)
                   }
 
                   searchInput.addTextChangedListener(object : TextWatcher {
@@ -581,7 +605,10 @@ jobs:
                       override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) { applyFilter() }
                       override fun afterTextChanged(s: Editable?) {}
                   })
+              }
 
+              override fun onResume() {
+                  super.onResume()
                   loadNotes()
                   applyFilter()
               }
@@ -603,19 +630,6 @@ jobs:
                   } catch (_: Exception) {}
               }
 
-              private fun saveNotes() {
-                  val arr = JSONArray()
-                  allNotes.forEach { n ->
-                      arr.put(JSONObject().apply {
-                          put("id", n.id)
-                          put("title", n.title)
-                          put("body", n.body)
-                          put("time", n.time)
-                      })
-                  }
-                  prefs.edit().putString("data", arr.toString()).apply()
-              }
-
               private fun applyFilter() {
                   val q = searchInput.text.toString().lowercase()
                   filtered.clear()
@@ -629,66 +643,122 @@ jobs:
                   txtEmpty.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
                   listView.visibility = if (filtered.isEmpty()) View.GONE else View.VISIBLE
               }
+          }
+          EOF
 
-              private fun showNoteDialog(note: Note?) {
-                  val view = LayoutInflater.from(this).inflate(R.layout.dialog_note, null)
-                  val titleInput = view.findViewById<EditText>(R.id.dlgTitleInput)
-                  val bodyInput = view.findViewById<EditText>(R.id.dlgBodyInput)
-                  val dlgTitle = view.findViewById<TextView>(R.id.dlgTitle)
-                  val btnSave = view.findViewById<TextView>(R.id.btnSave)
-                  val btnDelete = view.findViewById<TextView>(R.id.btnDelete)
+          cat << 'EOF' > app/src/main/java/com/notesapp/EditActivity.kt
+          package com.notesapp
 
-                  if (note != null) {
-                      dlgTitle.text = "Edit Catatan"
-                      titleInput.setText(note.title)
-                      bodyInput.setText(note.body)
+          import android.app.Activity
+          import android.content.Context
+          import android.os.Bundle
+          import android.view.View
+          import android.widget.EditText
+          import android.widget.ImageButton
+          import android.widget.TextView
+          import android.widget.Toast
+          import org.json.JSONArray
+          import org.json.JSONObject
+          import java.text.SimpleDateFormat
+          import java.util.Date
+          import java.util.Locale
+
+          class EditActivity : Activity() {
+
+              private lateinit var prefs: android.content.SharedPreferences
+              private var noteId: Long = -1L
+              private lateinit var inputTitle: EditText
+              private lateinit var inputBody: EditText
+              private lateinit var btnDelete: TextView
+              private lateinit var txtScreenTitle: TextView
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_edit)
+
+                  prefs = getSharedPreferences("notes", Context.MODE_PRIVATE)
+                  inputTitle = findViewById(R.id.inputTitle)
+                  inputBody = findViewById(R.id.inputBody)
+                  btnDelete = findViewById(R.id.btnDelete)
+                  txtScreenTitle = findViewById(R.id.txtScreenTitle)
+
+                  val btnBack = findViewById<ImageButton>(R.id.btnBack)
+                  val btnSave = findViewById<TextView>(R.id.btnSave)
+
+                  noteId = intent.getLongExtra("id", -1L)
+                  val title = intent.getStringExtra("title") ?: ""
+                  val body = intent.getStringExtra("body") ?: ""
+
+                  if (noteId != -1L) {
+                      txtScreenTitle.text = "Edit Catatan"
+                      inputTitle.setText(title)
+                      inputBody.setText(body)
                       btnDelete.visibility = View.VISIBLE
                   } else {
+                      txtScreenTitle.text = "Catatan Baru"
                       btnDelete.visibility = View.GONE
                   }
 
-                  val dialog = Dialog(this)
-                  dialog.setContentView(view)
-                  dialog.window?.apply {
-                      setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-                      setLayout(
-                          ViewGroup.LayoutParams.MATCH_PARENT,
-                          ViewGroup.LayoutParams.WRAP_CONTENT
-                      )
-                      setGravity(Gravity.BOTTOM)
-                      setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-                  }
+                  btnBack.setOnClickListener { finish() }
 
                   btnSave.setOnClickListener {
-                      val t = titleInput.text.toString().trim()
-                      val b = bodyInput.text.toString().trim()
+                      val t = inputTitle.text.toString().trim()
+                      val b = inputBody.text.toString().trim()
                       if (t.isEmpty() && b.isEmpty()) {
                           Toast.makeText(this, "Isi minimal judul atau isi", Toast.LENGTH_SHORT).show()
                           return@setOnClickListener
                       }
                       val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
-                      if (note != null) {
-                          note.title = t
-                          note.body = b
-                          note.time = time
-                      } else {
-                          allNotes.add(0, Note(System.currentTimeMillis(), t, b, time))
-                      }
-                      saveNotes()
-                      applyFilter()
-                      dialog.dismiss()
+                      saveNoteToPrefs(t, b, time)
+                      finish()
                   }
 
                   btnDelete.setOnClickListener {
-                      if (note != null) {
-                          allNotes.remove(note)
-                          saveNotes()
-                          applyFilter()
+                      if (noteId != -1L) {
+                          deleteNoteFromPrefs()
+                          finish()
                       }
-                      dialog.dismiss()
                   }
+              }
 
-                  dialog.show()
+              private fun saveNoteToPrefs(title: String, body: String, time: String) {
+                  val raw = prefs.getString("data", "[]") ?: "[]"
+                  val arr = try { JSONArray(raw) } catch (_: Exception) { JSONArray() }
+                  val newArr = JSONArray()
+
+                  if (noteId == -1L) {
+                      newArr.put(JSONObject().apply {
+                          put("id", System.currentTimeMillis())
+                          put("title", title)
+                          put("body", body)
+                          put("time", time)
+                      })
+                      for (i in 0 until arr.length()) newArr.put(arr.get(i))
+                  } else {
+                      for (i in 0 until arr.length()) {
+                          val o = arr.getJSONObject(i)
+                          if (o.getLong("id") == noteId) {
+                              o.put("title", title)
+                              o.put("body", body)
+                              o.put("time", time)
+                              newArr.put(o)
+                          } else {
+                              newArr.put(o)
+                          }
+                      }
+                  }
+                  prefs.edit().putString("data", newArr.toString()).apply()
+              }
+
+              private fun deleteNoteFromPrefs() {
+                  val raw = prefs.getString("data", "[]") ?: "[]"
+                  val arr = try { JSONArray(raw) } catch (_: Exception) { JSONArray() }
+                  val newArr = JSONArray()
+                  for (i in 0 until arr.length()) {
+                      val o = arr.getJSONObject(i)
+                      if (o.getLong("id") != noteId) newArr.put(o)
+                  }
+                  prefs.edit().putString("data", newArr.toString()).apply()
               }
           }
           EOF
